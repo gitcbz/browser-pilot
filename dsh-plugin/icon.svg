@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Browser pilot">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.35" stop-color="#a78bfa"/>
+      <stop offset="0.65" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="tip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#0b1220"/>
+  <path d="M20 74 q14 -18 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0"
+        fill="none" stroke="url(#ring)" stroke-width="7" stroke-linecap="round" opacity="0.95"/>
+  <path d="M20 182 q14 -18 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0"
+        fill="none" stroke="url(#ring)" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+  <path d="M104 96 L104 176 L124 158 L138 190 L156 182 L142 151 L170 149 Z"
+        fill="url(#tip)" stroke="#0b1220" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="172" cy="106" r="7" fill="#f472b6" opacity="0.9"/>
+</svg>

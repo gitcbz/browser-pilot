@@ -1,0 +1,12 @@
+- insert:
+    - id: dsh-browser-pilot
+      name: '@local/dsh-browser-pilot'
+      config:
+        host: 127.0.0.1
+        port: 39411
+        token: ''
+        requestTimeoutMs: 20000
+        idleHideMs: 3500
+        banner: DSH正在操作你的浏览器
+        outputDir: ''
+        maxOutlineElements: 300

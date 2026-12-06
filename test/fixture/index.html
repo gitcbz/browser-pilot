@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pilot 测试页</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 380px 28px 28px;
+    font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #17223b; background: #f6f8fc;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 12px; color: #42557a; }
+  p.sub { color: #6b7c9b; margin: 0 0 22px; }
+  section {
+    background: #fff; border: 1px solid #e2e8f4; border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 16px; max-width: 760px;
+    box-shadow: 0 6px 20px rgba(23, 34, 59, .05);
+  }
+  section.done { border-color: #a7f3d0; box-shadow: 0 6px 22px rgba(16, 185, 129, .12); }
+  button {
+    appearance: none; border: 0; border-radius: 10px; padding: 9px 16px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.ghost { background: #eef2fb; color: #2b3a5c; }
+  input[type="text"] {
+    padding: 9px 12px; border: 1px solid #d7e0f0; border-radius: 10px;
+    font: inherit; width: 220px; background: #fbfdff;
+  }
+  input[type="text"]:focus { outline: 2px solid rgba(96, 165, 250, .5); border-color: #93c5fd; }
+  output {
+    display: inline-block; margin-left: 12px; padding: 6px 12px; border-radius: 999px;
+    background: #eef4ff; color: #1d4ed8; font-weight: 600; font-size: 13px;
+  }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .target {
+    width: 160px; height: 76px; display: grid; place-items: center;
+    border: 2px dashed #a5b4fc; border-radius: 12px; color: #4f46e5;
+    font-weight: 600; user-select: none; background: #f5f3ff;
+  }
+  .target.hit { background: #ede9fe; border-color: #7c3aed; }
+  .track {
+    position: relative; height: 74px; margin-top: 14px;
+    background: repeating-linear-gradient(90deg, #eef2fb, #eef2fb 24px, #e2e8f4 24px, #e2e8f4 48px);
+    border-radius: 12px; border: 1px solid #e2e8f4;
+  }
+  .track::after {
+    content: "拖到这里"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; color: #9aa8c2; letter-spacing: 1px; z-index: 0;
+    transition: opacity .3s ease;
+  }
+  .track.done::after { opacity: 0; }
+  .knob {
+    position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    width: 58px; height: 58px; border-radius: 14px;
+    background: linear-gradient(135deg, #22d3ee, #6366f1); cursor: grab; z-index: 1;
+    box-shadow: 0 8px 18px rgba(59, 91, 219, .35);
+  }
+  select { padding: 8px 12px; border-radius: 10px; border: 1px solid #d7e0f0; font: inherit; }
+  label.check { display: inline-flex; align-items: center; gap: 8px; }
+  .spacer {
+    max-width: 760px; height: 1400px;
+    background: linear-gradient(180deg, rgba(226, 232, 244, 0) 0%, rgba(226, 232, 244, .7) 100%);
+    border-radius: 14px; margin-bottom: 16px; position: relative;
+  }
+  .spacer span { position: absolute; left: 50%; transform: translateX(-50%); color: #8b9ab5; }
+  footer { max-width: 760px; padding: 18px; border-radius: 14px; background: #0f172a; color: #cbd5e1; }
+  #scroll-info { color: #6b7c9b; font-size: 12.5px; }
+  kbd {
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    background: #eef2fb; border: 1px solid #dbe4f5; border-bottom-width: 2px;
+    border-radius: 6px; padding: 1px 6px; color: #34446b;
+  }
+
+  /* ---------------- HUD: 目标 / 计时 / 进度 ---------------- */
+  .hud {
+    position: fixed; right: 20px; top: 66px; width: 336px; z-index: 5;
+    background: rgba(255, 255, 255, .92); backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid #e2e8f4; border-radius: 16px; padding: 16px 16px 14px;
+    box-shadow: 0 16px 40px rgba(23, 34, 59, .12);
+  }
+  .hud-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .hud-title { font-size: 14px; font-weight: 700; color: #17223b; }
+  .hud-timer {
+    font-family: ui-monospace, Consolas, monospace; font-size: 19px; font-weight: 700;
+    color: #1d4ed8; font-variant-numeric: tabular-nums;
+  }
+  .hud-timer.stopped { color: #059669; }
+  .hud-goal {
+    margin: 6px 0 12px; font-size: 12.5px; line-height: 1.55; color: #5b6b8c;
+  }
+  .bar { height: 8px; border-radius: 999px; background: #e9eefb; overflow: hidden; }
+  .bar i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #22d3ee, #6366f1 55%, #ec4899);
+    border-radius: 999px; transition: width .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  .hud-count {
+    display: flex; align-items: baseline; gap: 6px; margin: 8px 0 10px;
+    font-size: 12.5px; color: #5b6b8c;
+  }
+  .hud-count b { font-size: 16px; color: #17223b; }
+  .hud-count .status { margin-left: auto; font-weight: 600; color: #2563eb; }
+  .hud-count .status.complete { color: #059669; }
+  .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  .tasks li {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #4a5a7a;
+    padding: 4px 6px; border-radius: 8px; transition: background .2s ease, color .2s ease;
+  }
+  .tasks li .tick {
+    flex: 0 0 auto; width: 15px; height: 15px; border-radius: 5px;
+    border: 1.5px solid #c8d3e8; display: grid; place-items: center;
+    font-size: 10px; color: transparent; line-height: 1;
+  }
+  .tasks li.on { color: #0f766e; background: #ecfdf5; }
+  .tasks li.on .tick { background: #10b981; border-color: #10b981; color: #fff; }
+  .tasks li .hint { margin-left: auto; font-size: 11px; color: #9aa8c2; }
+  .tasks li.on .hint { color: #34d399; }
+  .hud .reset { width: 100%; margin-top: 12px; font-size: 12.5px; padding: 8px 10px; }
+  .hud .done-note {
+    margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 12.5px;
+    background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; display: none;
+  }
+  .hud .done-note.show { display: block; }
+</style>
+</head>
+<body>
+  <h1>虚拟鼠标测试页</h1>
+  <p class="sub">右侧是本次任务：把 10 个操作各完成一次。计时器从页面加载开始走，全部完成后停止。</p>
+
+  <aside class="hud" id="hud">
+    <div class="hud-head">
+      <div class="hud-title">任务进度</div>
+      <div class="hud-timer" id="timer">00:00</div>
+    </div>
+    <p class="hud-goal" id="goal">目标：完成下面 10 个操作，每个只需完成一次。进度条随完成数增长。</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="hud-count"><b id="count">0</b><span>/ <span id="total">10</span> 完成</span><span class="status" id="status">进行中</span></div>
+    <ol class="tasks" id="tasks"></ol>
+    <div class="done-note" id="done-note">全部完成 ✅ 用时 <b id="elapsed">00:00</b>，可以点「重新开始」再测一遍。</div>
+    <button class="ghost reset" id="reset">重新开始</button>
+  </aside>
+
+  <section id="sec-click">
+    <h2>1. 点击</h2>
+    <div class="row">
+      <button id="btn-primary" aria-label="开始">开始</button>
+      <output id="log">未开始</output>
+    </div>
+  </section>
+
+  <section id="sec-type">
+    <h2>2. 输入 / 按键</h2>
+    <form id="greet-form" class="row" onsubmit="return false">
+      <label for="name">姓名</label>
+      <input id="name" name="name" type="text" placeholder="请输入姓名" autocomplete="off" />
+      <button id="greet" type="button">打招呼</button>
+      <output id="greeting">—</output>
+    </form>
+    <div class="row" style="margin-top:12px">
+      <label class="check"><input type="checkbox" id="agree" /> 我同意</label>
+      <select id="city" aria-label="城市">
+        <option value="bj">北京</option>
+        <option value="sh">上海</option>
+        <option value="gz">广州</option>
+        <option value="sz">深圳</option>
+      </select>
+      <output id="city-out">未选择</output>
+      <span style="font-size:12.5px;color:#9aa8c2">提示：在姓名框按一次 <kbd>Tab</kbd></span>
+    </div>
+  </section>
+
+  <section id="sec-gesture">
+    <h2>3. 双击与拖动</h2>
+    <div class="row">
+      <div id="dbl" class="target" tabindex="0">双击我</div>
+      <output id="dbl-count">0</output>
+    </div>
+    <div class="track" id="track"><div class="knob" id="knob" role="slider" aria-label="拖动块"></div></div>
+    <p id="knob-pos" style="font-size:12.5px;color:#6b7c9b;margin:8px 0 0">knob left: 8</p>
+  </section>
+
+  <section id="sec-scroll">
+    <h2>4. 链接与滚动</h2>
+    <div class="row">
+      <a id="next" href="second.html">下一页</a>
+      <span id="scroll-info">scrollY: 0</span>
+    </div>
+  </section>
+
+  <div class="spacer"><span style="top:40px">长页面（滚动测试）</span><span style="top:700px">中间</span></div>
+  <footer id="bottom">页脚：滚到底了</footer>
+
+<script>
+  window.__pageFlag = 'main-world-ok';
+
+  const TASKS = [
+    { id: 'click', label: '点击「开始」', hint: 'click' },
+    { id: 'type', label: '在姓名框输入文字', hint: 'type' },
+    { id: 'tab', label: '在姓名框按 Tab', hint: 'key' },
+    { id: 'greet', label: '点击「打招呼」', hint: 'click' },
+    { id: 'check', label: '勾选「我同意」', hint: 'click' },
+    { id: 'select', label: '切换城市', hint: 'select' },
+    { id: 'dbl', label: '双击「双击我」', hint: 'dblclick' },
+    { id: 'drag', label: '拖动滑块到右侧', hint: 'drag' },
+    { id: 'scroll', label: '向下滚动 300px', hint: 'scroll' },
+    { id: 'bottom', label: '滚动到页脚', hint: 'scroll' }
+  ]
+
+  const state = {
+    done: new Set(),
+    startedAt: performance.now(),
+    finishedAt: null,
+    total: TASKS.length
+  }
+
+  const $ = (id) => document.getElementById(id)
+  const listEl = $('tasks')
+  const barEl = $('bar')
+  const countEl = $('count')
+  const statusEl = $('status')
+  const timerEl = $('timer')
+
+  const rows = new Map()
+  for (const task of TASKS) {
+    const li = document.createElement('li')
+    li.dataset.task = task.id
+    const tick = document.createElement('span')
+    tick.className = 'tick'
+    tick.textContent = '✓'
+    const label = document.createElement('span')
+    label.textContent = task.label
+    const hint = document.createElement('span')
+    hint.className = 'hint'
+    hint.textContent = task.hint
+    li.append(tick, label, hint)
+    listEl.appendChild(li)
+    rows.set(task.id, li)
+  }
+  $('total').textContent = String(state.total)
+
+  function pad(value) {
+    return String(value).padStart(2, '0')
+  }
+
+  function format(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000))
+    return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`
+  }
+
+  function elapsedMs() {
+    return (state.finishedAt ?? performance.now()) - state.startedAt
+  }
+
+  function paint() {
+    const done = state.done.size
+    for (const [id, li] of rows) li.classList.toggle('on', state.done.has(id))
+    countEl.textContent = String(done)
+    barEl.style.width = `${Math.round((done / state.total) * 100)}%`
+    const complete = done === state.total
+    statusEl.textContent = complete ? '已完成' : '进行中'
+    statusEl.classList.toggle('complete', complete)
+    timerEl.textContent = format(elapsedMs())
+    timerEl.classList.toggle('stopped', complete)
+    $('done-note').classList.toggle('show', complete)
+    if (complete) $('elapsed').textContent = format(elapsedMs())
+    document.title = `${done}/${state.total} · Pilot 测试页`
+    window.__demo = {
+      done,
+      total: state.total,
+      complete,
+      elapsedMs: Math.round(elapsedMs()),
+      tasks: [...state.done]
+    }
+  }
+
+  function complete(id) {
+    if (state.done.has(id)) return
+    if (!TASKS.some((task) => task.id === id)) return
+    state.done.add(id)
+    if (state.done.size === state.total && state.finishedAt === null) {
+      state.finishedAt = performance.now()
+    }
+    paint()
+  }
+
+  function reset() {
+    state.done.clear()
+    state.startedAt = performance.now()
+    state.finishedAt = null
+    $('log').textContent = '未开始'
+    $('greeting').textContent = '—'
+    $('city-out').textContent = '未选择'
+    $('dbl-count').textContent = '0'
+    $('dbl').classList.remove('hit')
+    $('track').classList.remove('done')
+    $('knob').style.left = '8px'
+    $('knob-pos').textContent = 'knob left: 8'
+    $('name').value = ''
+    $('agree').checked = false
+    $('city').value = 'bj'
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    paint()
+  }
+
+  // ---------------------------------------------------------------- handlers
+
+  $('btn-primary').addEventListener('click', () => {
+    $('log').textContent = '已开始'
+    complete('click')
+  })
+
+  $('name').addEventListener('input', (event) => {
+    if (event.target.value.trim()) complete('type')
+  })
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') complete('tab')
+  })
+
+  $('greet').addEventListener('click', () => {
+    const name = $('name').value.trim()
+    $('greeting').textContent = name ? `你好，${name}` : '请先输入姓名'
+    complete('greet')
+  })
+
+  $('agree').addEventListener('change', (event) => {
+    if (event.target.checked) complete('check')
+  })
+
+  $('city').addEventListener('change', (event) => {
+    $('city-out').textContent = event.target.selectedOptions[0]?.textContent || '未选择'
+    complete('select')
+  })
+
+  $('dbl').addEventListener('dblclick', () => {
+    const next = Number($('dbl-count').textContent || 0) + 1
+    $('dbl-count').textContent = String(next)
+    $('dbl').classList.add('hit')
+    complete('dbl')
+  })
+
+  const knob = $('knob')
+  const track = $('track')
+  let dragging = false
+  let offset = 0
+  knob.addEventListener('pointerdown', (event) => {
+    dragging = true
+    offset = event.clientX - knob.getBoundingClientRect().left
+    knob.setPointerCapture?.(event.pointerId)
+    event.preventDefault()
+  })
+  let lastLeft = 8
+  window.addEventListener('pointermove', (event) => {
+    if (!dragging) return
+    const rect = track.getBoundingClientRect()
+    const left = Math.max(8, Math.min(rect.width - knob.offsetWidth - 8, event.clientX - rect.left - offset))
+    knob.style.left = `${left}px`
+    lastLeft = left
+    $('knob-pos').textContent = `knob left: ${Math.round(left)}`
+  })
+  window.addEventListener('pointerup', () => {
+    if (!dragging) return
+    dragging = false
+    const rect = track.getBoundingClientRect()
+    const span = Math.max(1, rect.width - knob.offsetWidth - 16)
+    if (lastLeft / span > 0.6) { complete('drag'); track.classList.add('done') }
+  })
+
+  let maxScrollSeen = 0
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY
+    maxScrollSeen = Math.max(maxScrollSeen, y)
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+    $('scroll-info').textContent = `scrollY: ${Math.round(y)}`
+    if (maxScrollSeen > 300) complete('scroll')
+    if (y >= maxY - 40) complete('bottom')
+  }, { passive: true })
+
+  $('reset').addEventListener('click', reset)
+
+  // ---------------------------------------------------------------- timer
+
+  paint()
+  setInterval(() => {
+    if (state.finishedAt === null) timerEl.textContent = format(elapsedMs())
+  }, 250)
+</script>
+</body>
+</html>

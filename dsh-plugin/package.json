@@ -1,0 +1,24 @@
+{
+  "name": "@local/dsh-browser-pilot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drive the user's already-open browser with a virtual mouse: move, click, double-click, swipe, type and read the page, without touching the system pointer.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

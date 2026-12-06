@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>DSH Browser Pilot 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main>
+    <h1>DSH Browser Pilot</h1>
+    <p class="sub">浏览器这一端的设置。DSH 那一端由插件 <code>dsh-browser-pilot</code> 负责，默认监听 127.0.0.1:39411。</p>
+
+    <section>
+      <h2>连接</h2>
+      <label class="field">
+        <span>Bridge WebSocket 地址</span>
+        <input id="serverUrl" type="text" spellcheck="false" placeholder="ws://127.0.0.1:39411/pilot" />
+      </label>
+      <label class="field">
+        <span>令牌（可选，需与 DSH 插件 config.token 一致）</span>
+        <input id="token" type="password" spellcheck="false" placeholder="留空表示不校验" />
+      </label>
+      <label class="check">
+        <input id="autoConnect" type="checkbox" />
+        <span>浏览器启动时自动连接</span>
+      </label>
+    </section>
+
+    <section>
+      <h2>虚拟鼠标与边框</h2>
+      <label class="field">
+        <span>流动光晕显示时机</span>
+        <select id="overlayMode">
+          <option value="auto">操作时显示，空闲后淡出</option>
+          <option value="on">始终显示</option>
+          <option value="off">关闭（操作照常进行）</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>顶部横幅文字</span>
+        <input id="banner" type="text" placeholder="DSH正在操作你的浏览器" />
+      </label>
+    </section>
+
+    <div class="actions">
+      <button id="save" class="primary">保存并重连</button>
+      <button id="reset">恢复默认</button>
+      <span id="status" class="status"></span>
+    </div>
+
+    <section class="help">
+      <h2>工作原理</h2>
+      <ul>
+        <li>用 WebSocket 连到本机 DSH 插件的 <code>/pilot</code> 端点，只接受回环地址与扩展来源。</li>
+        <li>点击 / 双击 / 滑动 / 输入都用页面内合成的 DOM 事件完成，真实系统鼠标完全不动。</li>
+        <li>页面里会出现一支独立的箭头（虚拟鼠标）、彩色流动光晕，以及「DSH正在操作你的浏览器」横幅。</li>
+        <li>截图时边框与箭头会自动隐藏，避免遮挡页面内容。</li>
+      </ul>
+      <p class="note">注意：合成事件在部分站点会被 <code>isTrusted</code> 校验拦下；这类站点可以用 <code>pilot_eval</code> 或真实的浏览器调试协议另作处理。</p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

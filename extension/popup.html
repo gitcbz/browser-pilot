@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>DSH Browser Pilot</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="logo"></div>
+    <h1>DSH Browser Pilot</h1>
+    <div class="state" id="state" data-state="disconnected"><i class="led"></i><span id="state-text">未连接</span></div>
+  </header>
+  <main>
+    <div class="row"><span>Bridge</span><span class="mono" id="server">-</span></div>
+    <div class="row">
+      <span>流动光晕</span>
+      <select id="overlay">
+        <option value="auto">操作时显示</option>
+        <option value="on">始终显示</option>
+        <option value="off">关闭</option>
+      </select>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="actions">
+      <button id="reconnect" class="primary">重新连接</button>
+      <button id="options">设置</button>
+    </div>
+    <p class="hint" id="hint">在 DSH 里调用 pilot_status 检查连接。</p>
+    <p class="error" id="error"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
